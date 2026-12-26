@@ -50,12 +50,14 @@
 
 ## طريقة استخراج APK حقيقي عبر GitHub Cloud Build (بدون كمبيوتر شخصي)
 
-1. افتح المستودع على GitHub → **Settings** → **Secrets and variables** → **Actions**.
-2. أضف أسرار ترخيص Unity (اختر طريقة واحدة):
-   - **Unity Personal (مجاني):** أضف `UNITY_LICENSE` (محتوى ملف `.ulf` المستخرج من تفعيل GameCI).
+1. افتح تبويب **Actions** → اختر **Request Unity Activation File (.alf)** → اضغط **Run workflow** ثم نزّل ملف `Unity_v2022.3.42f1.alf`.
+2. افتح `https://license.unity3d.com/manual` من هاتفك وارفع ملف `.alf` واختر **Unity Personal** لتنزيل ملف الترخيص `.ulf`.
+3. افتح المستودع على GitHub → **Settings** → **Secrets and variables** → **Actions**.
+4. أضف أسرار ترخيص Unity (اختر طريقة واحدة):
+   - **Unity Personal (مجاني):** أضف `UNITY_LICENSE` (محتوى ملف `.ulf` كاملًا).
    - **Unity Plus/Pro:** أضف `UNITY_EMAIL` و`UNITY_PASSWORD` و`UNITY_SERIAL`.
-3. ادخل إلى تبويب **Actions** → اختر **Build MAMO Android 14 ARM64 APK (GameCI)** → اضغط **Run workflow**.
-4. عند اكتمال البناء، نزّل ملف `MAMO_ChronoBattleground_Android14_ARM64_APK` وثبّت ملف `.apk` مباشرة على هاتف Android 14.
+5. ادخل إلى تبويب **Actions** → اختر **Build MAMO Android 14 ARM64 APK (GameCI)** → اضغط **Run workflow**.
+6. عند اكتمال البناء، نزّل ملف `MAMO_ChronoBattleground_Android14_ARM64_APK` وثبّت ملف `.apk` مباشرة على هاتف Android 14.
 
 ---
 
