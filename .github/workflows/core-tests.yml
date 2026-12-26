@@ -1,0 +1,32 @@
+name: Core C# Tests & Mesh Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-core:
+    name: Run Core Gameplay Tests (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Validate OBJ meshes exist and contain valid geometry
+        run: |
+          python3 -c "
+          import glob, os
+          files = sorted(glob.glob('Assets/**/*.obj', recursive=True))
+          assert len(files) >= 15, f'Expected >=15 OBJ meshes, found {len(files)}'
+          for f in files:
+              txt = open(f).read()
+              assert '\nv ' in txt and '\nf ' in txt and '\nvn ' in txt, f'Invalid OBJ: {f}'
+          print(f'Verified {len(files)} smooth OBJ meshes.')
+          "
+      - name: Compile-check Unity scripts (C# 9.0)
+        run: dotnet build Tests~/UnityCompileCheck/UnityCompileCheck.csproj -c Release
+      - name: Run Core unit tests
+        run: dotnet run --project Tests~/MamoCoreTests/MamoCoreTests.csproj -c Release

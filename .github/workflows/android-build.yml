@@ -1,0 +1,86 @@
+name: Build MAMO Android 14 ARM64 APK (GameCI)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check-license:
+    name: Verify Unity License Secrets
+    runs-on: ubuntu-latest
+    outputs:
+      has_license: ${{ steps.check.outputs.has_license }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || { [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; }; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+            echo "Unity license credentials detected. Proceeding to Android ARM64 APK build."
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity license secrets are not configured yet."
+            echo "To build a real APK in the cloud, add UNITY_LICENSE (Personal) or UNITY_EMAIL + UNITY_PASSWORD + UNITY_SERIAL in Repository Settings -> Secrets and variables -> Actions."
+          fi
+
+  build-android-apk:
+    name: Unity 2022.3 LTS -> Android 14 ARM64 APK
+    needs: check-license
+    if: needs.check-license.outputs.has_license == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-2022.3.42f1-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-Android-2022.3.42f1-
+
+      - name: Build Android ARM64 APK with GameCI
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: 2022.3.42f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          androidTargetSdkVersion: 34
+          buildMethod: MAMO.Editor.AndroidBuildScript.BuildAndroidApk
+          buildsPath: Builds/Android
+          buildName: MAMO_ChronoBattleground
+
+      - name: Verify APK exists
+        run: |
+          echo "=== Output Directory ==="
+          ls -lh Builds/Android/
+          test -f Builds/Android/MAMO_ChronoBattleground.apk
+
+      - name: Upload Installable Android 14 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAMO_ChronoBattleground_Android14_ARM64_APK
+          path: Builds/Android/*.apk
+          if-no-files-found: error
+          retention-days: 30
