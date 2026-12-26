@@ -25,14 +25,19 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         run: |
-          if [ -n "$UNITY_LICENSE" ] || { [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; }; then
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
             echo "has_license=true" >> "$GITHUB_OUTPUT"
-            echo "Unity license credentials detected. Proceeding to Android ARM64 APK build."
+            echo "Unity Personal license secrets detected (UNITY_LICENSE + UNITY_EMAIL + UNITY_PASSWORD)."
+          elif [ -n "$UNITY_SERIAL" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+            echo "Unity Pro/Plus license secrets detected (UNITY_SERIAL + UNITY_EMAIL + UNITY_PASSWORD)."
           else
             echo "has_license=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Unity license secrets are not configured yet."
-            echo "To build a real APK in the cloud, add UNITY_LICENSE (Personal) or UNITY_EMAIL + UNITY_PASSWORD + UNITY_SERIAL in Repository Settings -> Secrets and variables -> Actions."
+            echo "::notice::Unity license secrets are missing. Per GameCI v4 docs (https://game.ci/docs/github/activation):"
+            echo "  - Personal: UNITY_LICENSE (Unity_lic.ulf contents) + UNITY_EMAIL + UNITY_PASSWORD"
+            echo "  - Plus/Pro: UNITY_SERIAL + UNITY_EMAIL + UNITY_PASSWORD"
           fi
 
   build-android-apk:
@@ -47,11 +52,14 @@ jobs:
         with:
           lfs: true
 
+      - name: Free disk space for Unity Android IL2CPP image
+        uses: jlumbroso/free-disk-space@v1.3.1
+
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-Android-2022.3.42f1-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-Android-2022.3.42f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-Android-2022.3.42f1-
 
@@ -66,7 +74,6 @@ jobs:
           unityVersion: 2022.3.42f1
           targetPlatform: Android
           androidExportType: androidPackage
-          androidTargetSdkVersion: 34
           buildMethod: MAMO.Editor.AndroidBuildScript.BuildAndroidApk
           buildsPath: Builds/Android
           buildName: MAMO_ChronoBattleground

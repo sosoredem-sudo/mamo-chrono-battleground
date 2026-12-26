@@ -48,16 +48,22 @@
 
 ---
 
-## طريقة استخراج APK حقيقي عبر GitHub Cloud Build (بدون كمبيوتر شخصي)
+## طريقة استخراج APK حقيقي عبر GitHub Cloud Build (GameCI v4)
 
-1. افتح تبويب **Actions** → اختر **Request Unity Activation File (.alf)** → اضغط **Run workflow** ثم نزّل ملف `Unity_v2022.3.42f1.alf`.
-2. افتح `https://license.unity3d.com/manual` من هاتفك وارفع ملف `.alf` واختر **Unity Personal** لتنزيل ملف الترخيص `.ulf`.
-3. افتح المستودع على GitHub → **Settings** → **Secrets and variables** → **Actions**.
-4. أضف أسرار ترخيص Unity (اختر طريقة واحدة):
-   - **Unity Personal (مجاني):** أضف `UNITY_LICENSE` (محتوى ملف `.ulf` كاملًا).
-   - **Unity Plus/Pro:** أضف `UNITY_EMAIL` و`UNITY_PASSWORD` و`UNITY_SERIAL`.
-5. ادخل إلى تبويب **Actions** → اختر **Build MAMO Android 14 ARM64 APK (GameCI)** → اضغط **Run workflow**.
-6. عند اكتمال البناء، نزّل ملف `MAMO_ChronoBattleground_Android14_ARM64_APK` وثبّت ملف `.apk` مباشرة على هاتف Android 14.
+> **ملاحظة تقنية مهمة:** أوقفت GameCI أداة `.alf` القديمة (`unity-request-activation-file@v2`). وفق وثائق GameCI الرسمية الحالية (`https://game.ci/docs/github/activation`):
+
+1. **لترخيص Unity Personal المجاني (مرة واحدة فقط):**
+   - سجّل دخولك في **Unity Hub** على جهاز كمبيوتر وفعّل **Get a free personal license** لتوليد ملف `Unity_lic.ulf`.
+   - انسخ محتوى `Unity_lic.ulf` من المسار:
+     - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+     - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+     - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+   - سجّل خروجك من Unity Hub بعد نسخ الملف حتى لا يُحجَز مقعد الترخيص.
+2. افتح المستودع على GitHub → **Settings** → **Secrets and variables** → **Actions** وأضف الأسرار التالية:
+   - **Unity Personal:** `UNITY_LICENSE` (محتوى `Unity_lic.ulf`) + `UNITY_EMAIL` + `UNITY_PASSWORD`.
+   - **Unity Plus/Pro:** `UNITY_SERIAL` + `UNITY_EMAIL` + `UNITY_PASSWORD`.
+3. افتح تبويب **Actions** → اختر **Build MAMO Android 14 ARM64 APK (GameCI)** → اضغط **Run workflow**.
+4. عند اكتمال البناء، نزّل **`MAMO_ChronoBattleground_Android14_ARM64_APK`** وثبّت ملف `.apk` مباشرة على Android 14.
 
 ---
 
