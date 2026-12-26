@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <DefineConstants>UNITY_EDITOR;UNITY_ANDROID</DefineConstants>
+    <NoWarn>CS0067;CS0169;CS0649;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Assets\Scripts\**\*.cs" LinkBase="Scripts" />
+    <Compile Include="..\..\Assets\Editor\**\*.cs" LinkBase="Editor" />
+  </ItemGroup>
+</Project>
